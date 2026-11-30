@@ -1,4 +1,4 @@
-package fourth;
+package practise6;
 
 import java.util.Objects;
 
@@ -23,6 +23,8 @@ public abstract class Calculation {
     public abstract double calculate();
 
     public abstract String getDescription();
+
+    public abstract Planet getPlanet();
 
     @Override
     public String toString() {

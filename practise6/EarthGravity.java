@@ -1,19 +1,17 @@
-
-package fourth;
+package practise6;
 
 import java.util.Objects;
 
 public class EarthGravity extends Calculation {
 
-    private static final double G = 9.81;
-
+    // G больше не нужен: берём из enum
     public EarthGravity(double mass) {
         super(mass);
     }
 
     @Override
     public double calculate() {
-        return getMass() * G;
+        return getMass() * Planet.EARTH.getGravity();
     }
 
     @Override
@@ -22,16 +20,17 @@ public class EarthGravity extends Calculation {
     }
 
     @Override
+    public Planet getPlanet() {
+        return Planet.EARTH;
+    }
+
+    @Override
     public boolean equals(Object o) {
-        if (!super.equals(o)) return false;
-
-        EarthGravity other = (EarthGravity) o;
-
-        return Double.compare(G, G) == 0;
+        return super.equals(o);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), G);
+        return super.hashCode();
     }
 }
