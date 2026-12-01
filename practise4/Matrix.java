@@ -1,4 +1,4 @@
-package fourth;
+package practise4;
 
 public class Matrix {
     final int n;

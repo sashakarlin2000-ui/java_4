@@ -1,4 +1,4 @@
-package fourth;
+package practise4;
 import java.util.Date;
 
 public class n2 {

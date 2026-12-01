@@ -1,4 +1,4 @@
-package fourth;
+package practise4;
 
 public class n1 {
     public static void main(String[] args) {
