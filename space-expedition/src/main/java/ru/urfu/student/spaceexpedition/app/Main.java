@@ -155,84 +155,84 @@ public class Main {
     }
 
     private static void demoFeatures(MissionAnalyzer analyzer) {
-        System.out.println("\n--- 1. Record и неизменяемость ---");
+        System.out.println("\n--- 1. Record ---");
+        System.out.println("Входные данные:");
+        System.out.println("p1 = new PayloadSpec(\"Зонд\", 300, 1)");
+        System.out.println("p2 = new PayloadSpec(\"Зонд\", 300, 1)");
+        System.out.println("pMod = p1.withUpdatedMass(350)");
         PayloadSpec p1 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec p2 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec pMod = p1.withUpdatedMass(350);
-        System.out.println("Исходный груз: " + p1);
-        System.out.println("Новый груз: " + pMod);
-        System.out.println("Масса исходного груза осталась: " + p1.massKg());
+        System.out.println("Результат:");
+        System.out.println("p1: " + p1);
+        System.out.println("pMod: " + pMod);
         System.out.println("p1.equals(p2): " + p1.equals(p2));
         System.out.println("p1 == p2: " + (p1 == p2));
 
         System.out.println("\n--- 2. equals и hashCode ---");
+        System.out.println("Входные данные:");
+        System.out.println("a1 = new GravityDrop(\"Спуск\", p1, CelestialBody.MARS)");
+        System.out.println("a2 = new GravityDrop(\"Спуск\", p2, CelestialBody.MARS)");
         MissionAction a1 = new GravityDrop("Спуск", p1, CelestialBody.MARS);
         MissionAction a2 = new GravityDrop("Спуск", p2, CelestialBody.MARS);
-        System.out.println("Первый этап: " + a1);
-        System.out.println("Второй этап: " + a2);
-        System.out.println("equals: " + a1.equals(a2));
-        System.out.println("hashCode первого: " + a1.hashCode());
-        System.out.println("hashCode второго: " + a2.hashCode());
+        System.out.println("Результат:");
+        System.out.println("a1.equals(a2): " + a1.equals(a2));
+        System.out.println("a1.hashCode(): " + a1.hashCode());
+        System.out.println("a2.hashCode(): " + a2.hashCode());
 
         System.out.println("\n--- 3. Полиморфизм ---");
+        System.out.println("Входные данные:");
+        System.out.println("MissionAction a1 = new GravityDrop(\"Спуск\", p1, CelestialBody.MARS)");
+        System.out.println("MissionAction burn = new EngineBurn(\"Разгон\", pMod, 3.0, 1.1)");
         MissionAction burn = new EngineBurn("Разгон", pMod, 3.0, 1.1);
-        System.out.println("GravityDrop: " + a1);
-        System.out.println("Нагрузка спуска: " + a1.calculateLoad() + " Н");
-        System.out.println("EngineBurn: " + burn);
-        System.out.println("Нагрузка разгона (350 * 3.0 * 1.1): " + burn.calculateLoad() + " Н");
+        System.out.println("Результат:");
+        System.out.println("a1.calculateLoad(): " + a1.calculateLoad() + " Н");
+        System.out.println("burn.calculateLoad(): " + burn.calculateLoad() + " Н");
 
         System.out.println("\n--- 4. Enum и switch ---");
-        System.out.println("Небесное тело: " + CelestialBody.TITAN);
+        System.out.println("Входные данные:");
+        System.out.println("analyzer.describeBodyRecommendation(CelestialBody.TITAN)");
+        System.out.println("Результат:");
         System.out.println(analyzer.describeBodyRecommendation(CelestialBody.TITAN));
     }
 
     private static void demoExceptions(MissionAnalyzer analyzer) {
         System.out.println("\n--- 1. Пустой журнал ---");
-        ExpeditionLog empty = new ExpeditionLog();
-        System.out.println("Количество этапов: " + empty.size());
+        System.out.println("Входные данные:");
+        System.out.println("analyzer.getSortedPayloads(new ExpeditionLog())");
+        System.out.println("Результат:");
         try {
-            analyzer.getSortedPayloads(empty);
+            analyzer.getSortedPayloads(new ExpeditionLog());
         } catch (EmptyExpeditionLogException e) {
             System.out.println("EmptyExpeditionLogException: " + e.getMessage());
         }
 
         System.out.println("\n--- 2. Некорректный груз ---");
-        String name = "   ";
-        double mass = -10;
-        int priority = 8;
-        System.out.println("Название: [" + name + "]");
-        System.out.println("Масса: " + mass + " кг");
-        System.out.println("Приоритет: " + priority);
+        System.out.println("Входные данные:");
+        System.out.println("new PayloadSpec(\"   \", -10, 8)");
+        System.out.println("Результат:");
         try {
-            new PayloadSpec(name, mass, priority);
+            new PayloadSpec("   ", -10, 8);
         } catch (IllegalArgumentException e) {
             System.out.println("IllegalArgumentException: " + e.getMessage());
         }
 
         System.out.println("\n--- 3. Недопустимая гравитация ---");
-        PayloadSpec probe = new PayloadSpec("Зонд", 200, 2);
-        CelestialBody body = CelestialBody.MOON;
-        double gravity = 8.5;
-        System.out.println("Груз: " + probe);
-        System.out.println("Небесное тело: " + body);
-        System.out.println("Стандартная гравитация: " + body.getDefaultGravity());
-        System.out.println("Заданная гравитация: " + gravity);
+        System.out.println("Входные данные:");
+        System.out.println("new GravityDrop(\"Спуск\", new PayloadSpec(\"Зонд\", 200, 2), CelestialBody.MOON, 8.5)");
+        System.out.println("Результат:");
         try {
-            new GravityDrop("Спуск", probe, body, gravity);
+            new GravityDrop("Спуск", new PayloadSpec("Зонд", 200, 2), CelestialBody.MOON, 8.5);
         } catch (InvalidMissionRuleException e) {
             System.out.println("InvalidMissionRuleException: " + e.getMessage());
         }
 
         System.out.println("\n--- 4. Превышение нагрузки ---");
-        PayloadSpec flagship = new PayloadSpec("Флагман", 2500, 1);
-        double acceleration = 5.0;
-        double efficiency = 1.2;
-        System.out.println("Груз: " + flagship);
-        System.out.println("Ускорение: " + acceleration);
-        System.out.println("Коэффициент: " + efficiency);
-        System.out.println("Расчётная нагрузка: " + flagship.massKg() * acceleration * efficiency + " Н");
+        System.out.println("Входные данные:");
+        System.out.println("new EngineBurn(\"Старт\", new PayloadSpec(\"Флагман\", 2500, 1), 5.0, 1.2)");
+        System.out.println("Результат:");
         try {
-            new EngineBurn("Старт", flagship, acceleration, efficiency);
+            new EngineBurn("Старт", new PayloadSpec("Флагман", 2500, 1), 5.0, 1.2);
         } catch (InvalidMissionRuleException e) {
             System.out.println("InvalidMissionRuleException: " + e.getMessage());
         }
