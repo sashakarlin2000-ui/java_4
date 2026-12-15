@@ -155,21 +155,34 @@ public class Main {
     }
 
     private static void demoFeatures(MissionAnalyzer analyzer) {
-        System.out.println("Record: два груза Зонд, масса 300 кг, приоритет 1; новая масса 350 кг.");
+        System.out.println("\n--- 1. Record и неизменяемость ---");
         PayloadSpec p1 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec p2 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec pMod = p1.withUpdatedMass(350);
+        System.out.println("Исходный груз: " + p1);
+        System.out.println("Новый груз: " + pMod);
+        System.out.println("Масса исходного груза осталась: " + p1.massKg());
+        System.out.println("p1.equals(p2): " + p1.equals(p2));
+        System.out.println("p1 == p2: " + (p1 == p2));
 
-        System.out.println("equals/hashCode: два одинаковых спуска на Марс.");
+        System.out.println("\n--- 2. equals и hashCode ---");
         MissionAction a1 = new GravityDrop("Спуск", p1, CelestialBody.MARS);
         MissionAction a2 = new GravityDrop("Спуск", p2, CelestialBody.MARS);
+        System.out.println("Первый этап: " + a1);
+        System.out.println("Второй этап: " + a2);
+        System.out.println("equals: " + a1.equals(a2));
+        System.out.println("hashCode первого: " + a1.hashCode());
+        System.out.println("hashCode второго: " + a2.hashCode());
 
-        System.out.println("p1 / pMod / equals: " + p1 + " / " + pMod + " / " + p1.equals(p2));
-        System.out.println("a1: " + a1);
-        System.out.println("equals / hashCode: " + a1.equals(a2) + " / " + (a1.hashCode() == a2.hashCode()));
-        System.out.println("Расчёт нагрузки: масса 350 кг, ускорение 3.0, коэффициент 1.1.");
-        System.out.println(new EngineBurn("Разгон", pMod, 3.0, 1.1).getTitle() + " -> "
-                + new EngineBurn("Разгон", pMod, 3.0, 1.1).calculateLoad() + " Н");
+        System.out.println("\n--- 3. Полиморфизм ---");
+        MissionAction burn = new EngineBurn("Разгон", pMod, 3.0, 1.1);
+        System.out.println("GravityDrop: " + a1);
+        System.out.println("Нагрузка спуска: " + a1.calculateLoad() + " Н");
+        System.out.println("EngineBurn: " + burn);
+        System.out.println("Нагрузка разгона (350 * 3.0 * 1.1): " + burn.calculateLoad() + " Н");
+
+        System.out.println("\n--- 4. Enum и switch ---");
+        System.out.println("Небесное тело: " + CelestialBody.TITAN);
         System.out.println(analyzer.describeBodyRecommendation(CelestialBody.TITAN));
     }
 
