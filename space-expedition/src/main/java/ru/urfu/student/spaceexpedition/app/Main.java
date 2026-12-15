@@ -142,24 +142,32 @@ public class Main {
     }
 
     private static void loadSample(ExpeditionLog log) {
+        int start = log.size();
         log.addAction(new EngineBurn("Старт", new PayloadSpec("Топливный бак", 800, 3), 4.2, 1.15));
         log.addAction(new GravityDrop("Марс", new PayloadSpec("Марсоход", 420, 1), CelestialBody.MARS));
         log.addAction(new GravityDrop("Луна", new PayloadSpec("Модуль", 420, 2), CelestialBody.MOON));
         log.addAction(new EngineBurn("Орбита", new PayloadSpec("Ретранслятор", 150, 1), 2.5, 1.05));
         System.out.println("Загружено 4 этапа. Всего: " + log.size());
+        MissionAction[] added = log.toArray();
+        for (int i = start; i < added.length; i++) {
+            System.out.println((i - start + 1) + ". " + added[i]);
+        }
     }
 
     private static void demoFeatures(MissionAnalyzer analyzer) {
+        System.out.println("Record: два груза Зонд, масса 300 кг, приоритет 1; новая масса 350 кг.");
         PayloadSpec p1 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec p2 = new PayloadSpec("Зонд", 300, 1);
         PayloadSpec pMod = p1.withUpdatedMass(350);
 
+        System.out.println("equals/hashCode: два одинаковых спуска на Марс.");
         MissionAction a1 = new GravityDrop("Спуск", p1, CelestialBody.MARS);
         MissionAction a2 = new GravityDrop("Спуск", p2, CelestialBody.MARS);
 
         System.out.println("p1 / pMod / equals: " + p1 + " / " + pMod + " / " + p1.equals(p2));
         System.out.println("a1: " + a1);
         System.out.println("equals / hashCode: " + a1.equals(a2) + " / " + (a1.hashCode() == a2.hashCode()));
+        System.out.println("Расчёт нагрузки: масса 350 кг, ускорение 3.0, коэффициент 1.1.");
         System.out.println(new EngineBurn("Разгон", pMod, 3.0, 1.1).getTitle() + " -> "
                 + new EngineBurn("Разгон", pMod, 3.0, 1.1).calculateLoad() + " Н");
         System.out.println(analyzer.describeBodyRecommendation(CelestialBody.TITAN));
@@ -167,21 +175,25 @@ public class Main {
 
     private static void demoExceptions(MissionAnalyzer analyzer) {
         try {
+            System.out.println("\n1. Сортировка грузов пустого журнала (0 этапов).");
             analyzer.getSortedPayloads(new ExpeditionLog());
         } catch (EmptyExpeditionLogException e) {
             System.out.println("1. checked: " + e.getMessage());
         }
         try {
+            System.out.println("\n2. Груз: пустое название, масса -10 кг, приоритет 8.");
             new PayloadSpec("   ", -10, 8);
         } catch (IllegalArgumentException e) {
             System.out.println("2. IllegalArgumentException: " + e.getMessage());
         }
         try {
+            System.out.println("\n3. Спуск на Луну: Зонд, 200 кг, приоритет 2, g = 8.5.");
             new GravityDrop("Спуск", new PayloadSpec("Зонд", 200, 2), CelestialBody.MOON, 8.5);
         } catch (InvalidMissionRuleException e) {
             System.out.println("3. gravity rule: " + e.getMessage());
         }
         try {
+            System.out.println("\n4. Флагман: 2500 кг, приоритет 1, a = 5.0, k = 1.2; нагрузка 15000 Н.");
             new EngineBurn("Старт", new PayloadSpec("Флагман", 2500, 1), 5.0, 1.2);
         } catch (InvalidMissionRuleException e) {
             System.out.println("4. load limit: " + e.getMessage());
