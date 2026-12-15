@@ -187,29 +187,54 @@ public class Main {
     }
 
     private static void demoExceptions(MissionAnalyzer analyzer) {
+        System.out.println("\n--- 1. Пустой журнал ---");
+        ExpeditionLog empty = new ExpeditionLog();
+        System.out.println("Количество этапов: " + empty.size());
         try {
-            System.out.println("\n1. Сортировка грузов пустого журнала (0 этапов).");
-            analyzer.getSortedPayloads(new ExpeditionLog());
+            analyzer.getSortedPayloads(empty);
         } catch (EmptyExpeditionLogException e) {
-            System.out.println("1. checked: " + e.getMessage());
+            System.out.println("EmptyExpeditionLogException: " + e.getMessage());
         }
+
+        System.out.println("\n--- 2. Некорректный груз ---");
+        String name = "   ";
+        double mass = -10;
+        int priority = 8;
+        System.out.println("Название: [" + name + "]");
+        System.out.println("Масса: " + mass + " кг");
+        System.out.println("Приоритет: " + priority);
         try {
-            System.out.println("\n2. Груз: пустое название, масса -10 кг, приоритет 8.");
-            new PayloadSpec("   ", -10, 8);
+            new PayloadSpec(name, mass, priority);
         } catch (IllegalArgumentException e) {
-            System.out.println("2. IllegalArgumentException: " + e.getMessage());
+            System.out.println("IllegalArgumentException: " + e.getMessage());
         }
+
+        System.out.println("\n--- 3. Недопустимая гравитация ---");
+        PayloadSpec probe = new PayloadSpec("Зонд", 200, 2);
+        CelestialBody body = CelestialBody.MOON;
+        double gravity = 8.5;
+        System.out.println("Груз: " + probe);
+        System.out.println("Небесное тело: " + body);
+        System.out.println("Стандартная гравитация: " + body.getDefaultGravity());
+        System.out.println("Заданная гравитация: " + gravity);
         try {
-            System.out.println("\n3. Спуск на Луну: Зонд, 200 кг, приоритет 2, g = 8.5.");
-            new GravityDrop("Спуск", new PayloadSpec("Зонд", 200, 2), CelestialBody.MOON, 8.5);
+            new GravityDrop("Спуск", probe, body, gravity);
         } catch (InvalidMissionRuleException e) {
-            System.out.println("3. gravity rule: " + e.getMessage());
+            System.out.println("InvalidMissionRuleException: " + e.getMessage());
         }
+
+        System.out.println("\n--- 4. Превышение нагрузки ---");
+        PayloadSpec flagship = new PayloadSpec("Флагман", 2500, 1);
+        double acceleration = 5.0;
+        double efficiency = 1.2;
+        System.out.println("Груз: " + flagship);
+        System.out.println("Ускорение: " + acceleration);
+        System.out.println("Коэффициент: " + efficiency);
+        System.out.println("Расчётная нагрузка: " + flagship.massKg() * acceleration * efficiency + " Н");
         try {
-            System.out.println("\n4. Флагман: 2500 кг, приоритет 1, a = 5.0, k = 1.2; нагрузка 15000 Н.");
-            new EngineBurn("Старт", new PayloadSpec("Флагман", 2500, 1), 5.0, 1.2);
+            new EngineBurn("Старт", flagship, acceleration, efficiency);
         } catch (InvalidMissionRuleException e) {
-            System.out.println("4. load limit: " + e.getMessage());
+            System.out.println("InvalidMissionRuleException: " + e.getMessage());
         }
     }
 
